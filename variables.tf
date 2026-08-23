@@ -64,7 +64,7 @@ variable "confident_database_subnet_id" {
 # --- AKS cluster (always created) ---
 variable "confident_kubernetes_version" {
   type    = string
-  default = "1.34.2"
+  default = "1.36.2"
 }
 
 variable "confident_public_aks" {
