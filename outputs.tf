@@ -64,6 +64,6 @@ output "redis_url" {
 }
 
 output "helm_values" {
-  description = "Ready-to-paste Helm values (DATABASE_URL + AZURE_STORAGE_CONNECTION_STRING come from the sensitive outputs)."
-  value       = module.storage.helm_values
+  description = "Helm values for everything this module provisions, as YAML with no secret values. Still set secrets.data.DATABASE_URL (database_url), secrets.data.AZURE_STORAGE_CONNECTION_STRING (storage_connection_string), the code executor function key in secrets.data when the code executor is on, and redis.externalUrl (redis_url) when managed Redis is on, or keep them in Key Vault."
+  value       = yamlencode(local.helm_values)
 }

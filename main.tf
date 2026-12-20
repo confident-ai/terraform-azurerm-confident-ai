@@ -1,5 +1,60 @@
 locals {
   create_function = var.confident_code_executor_enabled
+
+  helm_values = merge(
+    {
+      config = {
+        cloudProvider      = "AZURE"
+        isAzureEnvironment = true
+      }
+      storage = {
+        testCasesBucket = module.storage.test_cases_container
+        payloadsBucket  = module.storage.payloads_container
+        exportsBucket   = module.storage.exports_container
+        ingestionBucket = module.storage.ingestion_container
+        azure = {
+          storageAccountName = module.storage.storage_account_name
+        }
+      }
+    },
+    local.create_function ? {
+      codeExecutor = {
+        provider = "AZURE_FUNCTIONS"
+        azure = {
+          functionUrl = "${module.function[0].function_url}/api/execute"
+        }
+      }
+    } : {},
+    var.confident_managed_redis_enabled ? {
+      redis = {
+        internal = false
+      }
+    } : {},
+    var.confident_create_key_vault ? {
+      secrets = {
+        externalSecrets = {
+          enabled     = true
+          provider    = "azurekv"
+          createStore = true
+          azure = {
+            vaultUrl = module.storage.key_vault_uri
+            tenantId = module.storage.key_vault_tenant_id
+          }
+        }
+      }
+    } : {},
+    var.confident_clickhouse_backup_container_enabled ? {
+      clickhouse = {
+        backup = {
+          enabled  = true
+          provider = "azure"
+          azure = {
+            container = module.storage.clickhouse_backup_container
+          }
+        }
+      }
+    } : {},
+  )
 }
 
 
