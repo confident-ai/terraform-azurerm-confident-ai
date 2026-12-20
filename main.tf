@@ -76,6 +76,8 @@ module "storage" {
   confident_test_cases_container                = var.confident_test_cases_container
   confident_payloads_container                  = var.confident_payloads_container
   confident_exports_container                   = var.confident_exports_container
+  confident_ingestion_container                 = var.confident_ingestion_container
+  confident_ingestion_container_expiration_days = var.confident_ingestion_container_expiration_days
   confident_clickhouse_backup_container_enabled = var.confident_clickhouse_backup_container_enabled
   confident_clickhouse_backup_container         = var.confident_clickhouse_backup_container
 

@@ -15,6 +15,7 @@ locals {
       test_cases = var.confident_test_cases_container
       payloads   = var.confident_payloads_container
       exports    = var.confident_exports_container
+      ingestion  = var.confident_ingestion_container
     },
     var.confident_clickhouse_backup_container_enabled ? {
       clickhouse_backup = var.confident_clickhouse_backup_container
@@ -111,6 +112,35 @@ resource "azurerm_storage_container" "this" {
   name                  = each.value
   storage_account_id    = azurerm_storage_account.this.id
   container_access_type = "private"
+}
+
+resource "azurerm_storage_management_policy" "this" {
+  count              = var.confident_ingestion_container_expiration_days == null ? 0 : 1
+  storage_account_id = azurerm_storage_account.this.id
+
+  rule {
+    name    = "expire-ingestion"
+    enabled = true
+
+    filters {
+      blob_types   = ["blockBlob"]
+      prefix_match = ["${azurerm_storage_container.this["ingestion"].name}/"]
+    }
+
+    actions {
+      base_blob {
+        delete_after_days_since_modification_greater_than = var.confident_ingestion_container_expiration_days
+      }
+
+      snapshot {
+        delete_after_days_since_creation_greater_than = var.confident_ingestion_container_expiration_days
+      }
+
+      version {
+        delete_after_days_since_creation = var.confident_ingestion_container_expiration_days
+      }
+    }
+  }
 }
 
 # ---------------------------------------------------------------------------

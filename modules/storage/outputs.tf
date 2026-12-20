@@ -27,6 +27,10 @@ output "exports_container" {
   value = azurerm_storage_container.this["exports"].name
 }
 
+output "ingestion_container" {
+  value = azurerm_storage_container.this["ingestion"].name
+}
+
 output "clickhouse_backup_container" {
   value = try(azurerm_storage_container.this["clickhouse_backup"].name, null)
 }

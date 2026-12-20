@@ -38,6 +38,11 @@ output "exports_container" {
   value       = module.storage.exports_container
 }
 
+output "ingestion_container" {
+  description = "Blob container for staged trace payloads (Helm storage.ingestionBucket)."
+  value       = module.storage.ingestion_container
+}
+
 output "clickhouse_backup_container" {
   value = module.storage.clickhouse_backup_container
 }

@@ -112,6 +112,23 @@ variable "confident_exports_container" {
   default     = "exports"
 }
 
+variable "confident_ingestion_container" {
+  description = "Blob container that stages incoming trace payloads before the ingestion worker stores them."
+  type        = string
+  default     = "ingestion"
+}
+
+variable "confident_ingestion_container_expiration_days" {
+  description = "Days after which leftover blobs in the ingestion container are deleted by the storage account's lifecycle policy. Null skips the policy, e.g. when the account's lifecycle policy is managed elsewhere."
+  type        = number
+  default     = 1
+
+  validation {
+    condition     = var.confident_ingestion_container_expiration_days == null ? true : var.confident_ingestion_container_expiration_days >= 1 && floor(var.confident_ingestion_container_expiration_days) == var.confident_ingestion_container_expiration_days
+    error_message = "confident_ingestion_container_expiration_days must be a whole number of days, 1 or more, or null."
+  }
+}
+
 variable "confident_clickhouse_backup_container_enabled" {
   type    = bool
   default = false
