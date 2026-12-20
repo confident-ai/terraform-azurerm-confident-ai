@@ -41,3 +41,6 @@ backend.tf
 # Helm values
 values.yaml
 values.*.yaml
+
+# Provider lock files (this is a reusable module)
+.terraform.lock.hcl
