@@ -1,0 +1,22 @@
+misconfigurations:
+  - id: AZU-0012
+    paths:
+      - "modules/storage/main.tf"
+      - "modules/function/main.tf"
+    statement: >-
+      The app Storage account must stay reachable from the cluster and from browsers that download
+      test cases. A default-deny network rule would cut off existing installs; access is by
+      connection string and nested items are never public. The code executor Function's runtime
+      Storage account is reached by the Functions platform the same way.
+  - id: AZU-0013
+    paths:
+      - "modules/storage/main.tf"
+    statement: >-
+      Key Vault is reached by the External Secrets Operator from the cluster with Entra ID RBAC.
+      A default-deny ACL would block existing installs that have no private endpoint to it.
+  - id: AZU-0041
+    paths:
+      - "modules/aks/main.tf"
+    statement: >-
+      A public API server stays open by default so existing installs keep working. Set
+      confident_public_access_cidrs to limit it, or keep confident_public_aks false (the default).
