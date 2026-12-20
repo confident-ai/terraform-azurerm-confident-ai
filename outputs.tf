@@ -33,6 +33,11 @@ output "payloads_container" {
   value = module.storage.payloads_container
 }
 
+output "exports_container" {
+  description = "Blob container for exports (Helm storage.exportsBucket)."
+  value       = module.storage.exports_container
+}
+
 output "clickhouse_backup_container" {
   value = module.storage.clickhouse_backup_container
 }

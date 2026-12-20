@@ -14,6 +14,7 @@ locals {
     {
       test_cases = var.confident_test_cases_container
       payloads   = var.confident_payloads_container
+      exports    = var.confident_exports_container
     },
     var.confident_clickhouse_backup_container_enabled ? {
       clickhouse_backup = var.confident_clickhouse_backup_container

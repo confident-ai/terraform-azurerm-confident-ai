@@ -106,6 +106,12 @@ variable "confident_payloads_container" {
   default = "payloads"
 }
 
+variable "confident_exports_container" {
+  description = "Blob container for generated CSV/JSONL exports (traces, conversations, audit logs)."
+  type        = string
+  default     = "exports"
+}
+
 variable "confident_clickhouse_backup_container_enabled" {
   type    = bool
   default = false

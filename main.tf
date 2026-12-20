@@ -75,6 +75,7 @@ module "storage" {
   confident_storage_replication_type            = var.confident_storage_replication_type
   confident_test_cases_container                = var.confident_test_cases_container
   confident_payloads_container                  = var.confident_payloads_container
+  confident_exports_container                   = var.confident_exports_container
   confident_clickhouse_backup_container_enabled = var.confident_clickhouse_backup_container_enabled
   confident_clickhouse_backup_container         = var.confident_clickhouse_backup_container
 
