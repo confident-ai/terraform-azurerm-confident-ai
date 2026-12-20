@@ -1,6 +1,7 @@
 # --- Cluster ---
 output "cluster_name" {
-  value = module.aks.cluster_name
+  description = "AKS cluster name."
+  value       = module.aks.cluster_name
 }
 
 output "configure_kubectl" {
@@ -16,7 +17,8 @@ output "database_url" {
 }
 
 output "storage_account_name" {
-  value = module.storage.storage_account_name
+  description = "Storage account name (Helm storage.azure.storageAccountName)."
+  value       = module.storage.storage_account_name
 }
 
 output "storage_connection_string" {
@@ -26,11 +28,13 @@ output "storage_connection_string" {
 }
 
 output "test_cases_container" {
-  value = module.storage.test_cases_container
+  description = "Blob container for test cases (Helm storage.testCasesBucket)."
+  value       = module.storage.test_cases_container
 }
 
 output "payloads_container" {
-  value = module.storage.payloads_container
+  description = "Blob container for payloads (Helm storage.payloadsBucket)."
+  value       = module.storage.payloads_container
 }
 
 output "exports_container" {
@@ -44,7 +48,8 @@ output "ingestion_container" {
 }
 
 output "clickhouse_backup_container" {
-  value = module.storage.clickhouse_backup_container
+  description = "Blob container for ClickHouse backups (Helm clickhouse.backup.azure.container; null unless enabled)."
+  value       = module.storage.clickhouse_backup_container
 }
 
 output "code_executor_function_url" {
