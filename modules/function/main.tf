@@ -38,8 +38,8 @@ resource "azurerm_linux_function_app" "this" {
         registry_url      = "https://${var.confident_acr_login_server}"
         image_name        = var.confident_code_executor_function_image_name
         image_tag         = var.confident_code_executor_function_image_tag
-        registry_username = var.confident_acr_admin_username
-        registry_password = var.confident_acr_admin_password
+        registry_username = var.confident_acr_admin_username != "" ? var.confident_acr_admin_username : null
+        registry_password = var.confident_acr_admin_password != "" ? var.confident_acr_admin_password : null
       }
     }
   }
