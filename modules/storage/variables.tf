@@ -181,3 +181,10 @@ variable "confident_psql_password" {
   default     = ""
   sensitive   = true
 }
+
+# --- Optional deletion locks on the data stores ---
+variable "confident_deletion_locks_enabled" {
+  description = "Put a CanNotDelete management lock on PostgreSQL, the Storage account and, when created, Key Vault and Managed Redis. A plan that would replace one of them then fails at apply instead of deleting it; terraform destroy removes the locks first."
+  type        = bool
+  default     = false
+}

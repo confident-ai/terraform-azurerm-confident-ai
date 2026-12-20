@@ -9,6 +9,22 @@ locals {
   # Storage account: 3-24 chars, lowercase alphanumeric only.
   storage_account_name = substr(lower("${var.confident_application_name}${var.confident_environment_code}sa"), 0, 24)
   key_vault_name       = substr("${var.confident_keyvault_name}${var.confident_environment_code}kv", 0, 24)
+  redis_name           = "${local.name}-redis"
+
+  resource_group_id = "/subscriptions/${data.azurerm_client_config.current.subscription_id}/resourceGroups/${var.confident_resource_group_name}"
+
+  deletion_locks = var.confident_deletion_locks_enabled ? merge(
+    {
+      postgres = "${local.resource_group_id}/providers/Microsoft.DBforPostgreSQL/flexibleServers/${local.db_server_name}"
+      storage  = "${local.resource_group_id}/providers/Microsoft.Storage/storageAccounts/${local.storage_account_name}"
+    },
+    var.confident_create_key_vault ? {
+      key_vault = "${local.resource_group_id}/providers/Microsoft.KeyVault/vaults/${local.key_vault_name}"
+    } : {},
+    var.confident_managed_redis_enabled ? {
+      redis = "${local.resource_group_id}/providers/Microsoft.Cache/redisEnterprise/${local.redis_name}"
+    } : {},
+  ) : {}
 
   containers = merge(
     {
@@ -179,7 +195,7 @@ resource "azurerm_role_assignment" "eso_kv_reader" {
 
 resource "azurerm_managed_redis" "this" {
   count                     = var.confident_managed_redis_enabled ? 1 : 0
-  name                      = "${local.name}-redis"
+  name                      = local.redis_name
   resource_group_name       = var.confident_resource_group_name
   location                  = var.confident_azure_region
   sku_name                  = var.confident_redis_sku_name
@@ -244,4 +260,24 @@ resource "azurerm_private_endpoint" "redis" {
   }
 
   tags = var.confident_tags
+}
+
+# ---------------------------------------------------------------------------
+# Optional deletion locks (scoped by name, so a replacement plan cannot drop them)
+# ---------------------------------------------------------------------------
+
+resource "azurerm_management_lock" "this" {
+  for_each   = local.deletion_locks
+  name       = "${local.name}-${replace(each.key, "_", "-")}-lock"
+  scope      = each.value
+  lock_level = "CanNotDelete"
+  notes      = "Managed by the Confident AI Terraform module (confident_deletion_locks_enabled)."
+
+  depends_on = [
+    azurerm_postgresql_flexible_server_database.this,
+    azurerm_storage_container.this,
+    azurerm_storage_management_policy.this,
+    azurerm_key_vault.this,
+    azurerm_managed_redis.this,
+  ]
 }

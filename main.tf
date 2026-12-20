@@ -89,6 +89,8 @@ module "storage" {
   confident_redis_sku_name                   = var.confident_redis_sku_name
   confident_redis_high_availability          = var.confident_redis_high_availability
   confident_redis_private_endpoint_subnet_id = var.confident_redis_private_endpoint_subnet_id
+
+  confident_deletion_locks_enabled = var.confident_deletion_locks_enabled
 }
 
 
