@@ -1,6 +1,8 @@
 locals {
   name             = "${var.confident_application_name}-${var.confident_environment}"
   worker_pool_name = "${var.confident_region_prefix}${var.confident_application_code}${var.confident_environment_code}"
+
+  api_server_authorized_ip_ranges = var.confident_public_aks && !contains(var.confident_public_access_cidrs, "0.0.0.0/0") ? var.confident_public_access_cidrs : []
 }
 
 resource "azurerm_user_assigned_identity" "aks" {
@@ -32,6 +34,13 @@ resource "azurerm_kubernetes_cluster" "this" {
   # string; this enables it for operators that opt in, e.g. ESO + Key Vault).
   oidc_issuer_enabled       = true
   workload_identity_enabled = true
+
+  dynamic "api_server_access_profile" {
+    for_each = length(local.api_server_authorized_ip_ranges) > 0 ? [1] : []
+    content {
+      authorized_ip_ranges = local.api_server_authorized_ip_ranges
+    }
+  }
 
   identity {
     type         = "UserAssigned"

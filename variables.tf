@@ -72,6 +72,17 @@ variable "confident_public_aks" {
   default = false
 }
 
+variable "confident_public_access_cidrs" {
+  description = "CIDR blocks allowed to reach the public AKS API server when confident_public_aks is true. The default leaves it open to any address; ignored for a private cluster."
+  type        = list(string)
+  default     = ["0.0.0.0/0"]
+
+  validation {
+    condition     = length(var.confident_public_access_cidrs) > 0 && alltrue([for cidr in var.confident_public_access_cidrs : can(cidrhost(cidr, 0))])
+    error_message = "confident_public_access_cidrs must list at least one valid CIDR block, e.g. 203.0.113.0/24."
+  }
+}
+
 variable "confident_aks_admin_group_object_ids" {
   type    = list(string)
   default = []

@@ -19,6 +19,7 @@ module "aks" {
 
   confident_kubernetes_version         = var.confident_kubernetes_version
   confident_public_aks                 = var.confident_public_aks
+  confident_public_access_cidrs        = var.confident_public_access_cidrs
   confident_aks_admin_group_object_ids = var.confident_aks_admin_group_object_ids
   confident_node_vm_size               = var.confident_node_vm_size
   confident_node_group_min_size        = var.confident_node_group_min_size
