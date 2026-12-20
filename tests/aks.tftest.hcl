@@ -32,6 +32,11 @@ run "existing_names_are_unchanged" {
     condition     = azurerm_kubernetes_cluster.this.private_cluster_enabled
     error_message = "The cluster must stay private by default."
   }
+
+  assert {
+    condition     = azurerm_kubernetes_cluster.this.role_based_access_control_enabled
+    error_message = "Kubernetes RBAC must stay on, as the provider default had it."
+  }
 }
 
 run "network_contributor_is_scoped_to_the_aks_subnet" {

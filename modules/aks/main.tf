@@ -30,6 +30,8 @@ resource "azurerm_kubernetes_cluster" "this" {
   kubernetes_version      = var.confident_kubernetes_version
   private_cluster_enabled = !var.confident_public_aks
 
+  role_based_access_control_enabled = true
+
   # Workload Identity capability (the app itself uses the storage connection
   # string; this enables it for operators that opt in, e.g. ESO + Key Vault).
   oidc_issuer_enabled       = true
