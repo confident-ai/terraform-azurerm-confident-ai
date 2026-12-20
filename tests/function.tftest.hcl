@@ -27,6 +27,11 @@ run "existing_names_are_unchanged" {
     condition     = azurerm_storage_account.this.name == "caissandboxsa"
     error_message = "The function storage account name changed."
   }
+
+  assert {
+    condition     = azurerm_linux_function_app.this.https_only
+    error_message = "The function must only accept HTTPS."
+  }
 }
 
 run "acr_admin_credentials_are_optional" {
