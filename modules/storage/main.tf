@@ -190,9 +190,22 @@ resource "azurerm_managed_redis" "this" {
     # Access-key auth so the app can use a connection-string REDIS_URL (no Entra).
     access_keys_authentication_enabled = true
     client_protocol                    = "Encrypted"
+    clustering_policy                  = "NoCluster"
+    eviction_policy                    = "NoEviction"
   }
 
   tags = var.confident_tags
+
+  lifecycle {
+    ignore_changes = [default_database[0].clustering_policy]
+  }
+}
+
+check "managed_redis_clustering" {
+  assert {
+    condition     = try(azurerm_managed_redis.this[0].default_database[0].clustering_policy, "NoCluster") == "NoCluster"
+    error_message = "Managed Redis uses clustering policy ${try(azurerm_managed_redis.this[0].default_database[0].clustering_policy, "")}, but the app connects with a standalone Redis client and needs NoCluster. Changing the policy recreates the database and drops its data, so Terraform leaves it as it is. Switch in a maintenance window by replacing the instance: terraform apply -replace='<module path>.module.storage.azurerm_managed_redis.this[0]'."
+  }
 }
 
 resource "azurerm_private_dns_zone" "redis" {
