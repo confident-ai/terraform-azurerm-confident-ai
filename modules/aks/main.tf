@@ -1,6 +1,8 @@
 locals {
   name             = "${var.confident_application_name}-${var.confident_environment}"
   worker_pool_name = "${var.confident_region_prefix}${var.confident_application_code}${var.confident_environment_code}"
+
+  api_server_authorized_ip_ranges = var.confident_public_aks && !contains(var.confident_public_access_cidrs, "0.0.0.0/0") ? var.confident_public_access_cidrs : []
 }
 
 resource "azurerm_user_assigned_identity" "aks" {
@@ -11,9 +13,13 @@ resource "azurerm_user_assigned_identity" "aks" {
 }
 
 resource "azurerm_role_assignment" "aks_network_contributor" {
-  scope                = azurerm_user_assigned_identity.aks.id
+  scope                = var.confident_aks_subnet_id
   role_definition_name = "Network Contributor"
   principal_id         = azurerm_user_assigned_identity.aks.principal_id
+
+  lifecycle {
+    create_before_destroy = true
+  }
 }
 
 resource "azurerm_kubernetes_cluster" "this" {
@@ -24,10 +30,19 @@ resource "azurerm_kubernetes_cluster" "this" {
   kubernetes_version      = var.confident_kubernetes_version
   private_cluster_enabled = !var.confident_public_aks
 
+  role_based_access_control_enabled = true
+
   # Workload Identity capability (the app itself uses the storage connection
   # string; this enables it for operators that opt in, e.g. ESO + Key Vault).
   oidc_issuer_enabled       = true
   workload_identity_enabled = true
+
+  dynamic "api_server_access_profile" {
+    for_each = length(local.api_server_authorized_ip_ranges) > 0 ? [1] : []
+    content {
+      authorized_ip_ranges = local.api_server_authorized_ip_ranges
+    }
+  }
 
   identity {
     type         = "UserAssigned"

@@ -23,6 +23,14 @@ output "payloads_container" {
   value = azurerm_storage_container.this["payloads"].name
 }
 
+output "exports_container" {
+  value = azurerm_storage_container.this["exports"].name
+}
+
+output "ingestion_container" {
+  value = azurerm_storage_container.this["ingestion"].name
+}
+
 output "clickhouse_backup_container" {
   value = try(azurerm_storage_container.this["clickhouse_backup"].name, null)
 }
@@ -43,17 +51,7 @@ output "eso_identity_client_id" {
   value       = try(azurerm_user_assigned_identity.eso[0].client_id, null)
 }
 
-output "helm_values" {
-  description = "Ready-to-paste Helm values. DATABASE_URL and AZURE_STORAGE_CONNECTION_STRING come from the sensitive outputs above."
-  value       = <<-EOT
-    config:
-      cloudProvider: AZURE
-      isAzureEnvironment: true
-    storage:
-      testCasesBucket: ${azurerm_storage_container.this["test_cases"].name}
-      payloadsBucket: ${azurerm_storage_container.this["payloads"].name}
-      azure:
-        storageAccountName: ${azurerm_storage_account.this.name}
-    # secrets.data.AZURE_STORAGE_CONNECTION_STRING = (terraform output -raw storage_connection_string)
-  EOT
+output "key_vault_tenant_id" {
+  description = "Tenant of the Key Vault (null unless created)."
+  value       = try(azurerm_key_vault.this[0].tenant_id, null)
 }

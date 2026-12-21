@@ -106,6 +106,29 @@ variable "confident_payloads_container" {
   default = "payloads"
 }
 
+variable "confident_exports_container" {
+  description = "Blob container for generated CSV/JSONL exports (traces, conversations, audit logs)."
+  type        = string
+  default     = "exports"
+}
+
+variable "confident_ingestion_container" {
+  description = "Blob container that stages incoming trace payloads before the ingestion worker stores them."
+  type        = string
+  default     = "ingestion"
+}
+
+variable "confident_ingestion_container_expiration_days" {
+  description = "Days after which leftover blobs in the ingestion container are deleted by the storage account's lifecycle policy. Null skips the policy, e.g. when the account's lifecycle policy is managed elsewhere."
+  type        = number
+  default     = 1
+
+  validation {
+    condition     = var.confident_ingestion_container_expiration_days == null ? true : var.confident_ingestion_container_expiration_days >= 1 && floor(var.confident_ingestion_container_expiration_days) == var.confident_ingestion_container_expiration_days
+    error_message = "confident_ingestion_container_expiration_days must be a whole number of days, 1 or more, or null."
+  }
+}
+
 variable "confident_clickhouse_backup_container_enabled" {
   type    = bool
   default = false
@@ -157,4 +180,11 @@ variable "confident_psql_password" {
   type        = string
   default     = ""
   sensitive   = true
+}
+
+# --- Optional deletion locks on the data stores ---
+variable "confident_deletion_locks_enabled" {
+  description = "Put a CanNotDelete management lock on PostgreSQL, the Storage account and, when created, Key Vault and Managed Redis. A plan that would replace one of them then fails at apply instead of deleting it; terraform destroy removes the locks first."
+  type        = bool
+  default     = false
 }

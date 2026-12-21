@@ -1,5 +1,60 @@
 locals {
   create_function = var.confident_code_executor_enabled
+
+  helm_values = merge(
+    {
+      config = {
+        cloudProvider      = "AZURE"
+        isAzureEnvironment = true
+      }
+      storage = {
+        testCasesBucket = module.storage.test_cases_container
+        payloadsBucket  = module.storage.payloads_container
+        exportsBucket   = module.storage.exports_container
+        ingestionBucket = module.storage.ingestion_container
+        azure = {
+          storageAccountName = module.storage.storage_account_name
+        }
+      }
+    },
+    local.create_function ? {
+      codeExecutor = {
+        provider = "AZURE_FUNCTIONS"
+        azure = {
+          functionUrl = "${module.function[0].function_url}/api/execute"
+        }
+      }
+    } : {},
+    var.confident_managed_redis_enabled ? {
+      redis = {
+        internal = false
+      }
+    } : {},
+    var.confident_create_key_vault ? {
+      secrets = {
+        externalSecrets = {
+          enabled     = true
+          provider    = "azurekv"
+          createStore = true
+          azure = {
+            vaultUrl = module.storage.key_vault_uri
+            tenantId = module.storage.key_vault_tenant_id
+          }
+        }
+      }
+    } : {},
+    var.confident_clickhouse_backup_container_enabled ? {
+      clickhouse = {
+        backup = {
+          enabled  = true
+          provider = "azure"
+          azure = {
+            container = module.storage.clickhouse_backup_container
+          }
+        }
+      }
+    } : {},
+  )
 }
 
 
@@ -19,6 +74,7 @@ module "aks" {
 
   confident_kubernetes_version         = var.confident_kubernetes_version
   confident_public_aks                 = var.confident_public_aks
+  confident_public_access_cidrs        = var.confident_public_access_cidrs
   confident_aks_admin_group_object_ids = var.confident_aks_admin_group_object_ids
   confident_node_vm_size               = var.confident_node_vm_size
   confident_node_group_min_size        = var.confident_node_group_min_size
@@ -75,6 +131,9 @@ module "storage" {
   confident_storage_replication_type            = var.confident_storage_replication_type
   confident_test_cases_container                = var.confident_test_cases_container
   confident_payloads_container                  = var.confident_payloads_container
+  confident_exports_container                   = var.confident_exports_container
+  confident_ingestion_container                 = var.confident_ingestion_container
+  confident_ingestion_container_expiration_days = var.confident_ingestion_container_expiration_days
   confident_clickhouse_backup_container_enabled = var.confident_clickhouse_backup_container_enabled
   confident_clickhouse_backup_container         = var.confident_clickhouse_backup_container
 
@@ -85,6 +144,8 @@ module "storage" {
   confident_redis_sku_name                   = var.confident_redis_sku_name
   confident_redis_high_availability          = var.confident_redis_high_availability
   confident_redis_private_endpoint_subnet_id = var.confident_redis_private_endpoint_subnet_id
+
+  confident_deletion_locks_enabled = var.confident_deletion_locks_enabled
 }
 
 
