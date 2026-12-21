@@ -93,5 +93,5 @@ Outside this repository, replace `source = "../../"` with:
 
 ```hcl
 source  = "confident-ai/confident-ai/azurerm"
-version = "~> 0.2"
+version = "~> 0.3"
 ```

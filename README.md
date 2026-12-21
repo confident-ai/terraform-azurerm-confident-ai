@@ -38,7 +38,7 @@ provider "azurerm" {
 
 module "confident_ai" {
   source  = "confident-ai/confident-ai/azurerm"
-  version = "~> 0.2"
+  version = "~> 0.3"
 
   confident_resource_group_name = "confident-prod-rg"
   confident_azure_region        = "centralus"
